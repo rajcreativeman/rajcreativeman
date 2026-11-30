@@ -1,0 +1,35 @@
+
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract Android project ZIP
+        run: |
+          mkdir project
+          unzip -q *.zip -d project
+          find project -name gradlew -type f -exec chmod +x {} \;
+
+      - name: Build Debug APK
+        run: |
+          cd project
+          ./gradlew :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AI-Memory-Companion-APK
+          path: project/**/app/build/outputs/apk/debug/*.apk
